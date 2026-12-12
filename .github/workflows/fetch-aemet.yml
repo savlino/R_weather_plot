@@ -2,9 +2,9 @@ name: Fetch AEMET observations
 
 on:
   schedule:
-    # Every 6 hours; the station endpoint exposes a ~12 h window, so this
-    # overlaps enough to survive a skipped run without losing data.
-    - cron: "5 */6 * * *"
+    # Hourly redundancy for GitHub's best-effort scheduler and AEMET's ~12 h
+    # window. Avoid the busiest minutes near the start of the hour.
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 concurrency:
@@ -17,7 +17,8 @@ permissions:
 
 jobs:
   fetch:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
     env:
       R2_ENABLED: ${{ secrets.R2_ACCOUNT_ID != '' && secrets.R2_ACCESS_KEY_ID != '' && secrets.R2_SECRET_ACCESS_KEY != '' && secrets.R2_BUCKET != '' }}
     steps:

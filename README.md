@@ -149,7 +149,19 @@ the sub-daily observations cannot be recovered from AEMET's historical API.
 ## Automation
 
 [.github/workflows/fetch-aemet.yml](.github/workflows/fetch-aemet.yml) polls
-every 6 hours and updates the SQLite snapshot in Cloudflare R2.
+hourly at minute 17 UTC and updates the SQLite snapshot in Cloudflare R2.
+This is deliberate redundancy, not a guaranteed hourly execution time:
+[GitHub scheduled events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+can be delayed or dropped under load. Using a minute away from the start of
+the hour avoids the documented busiest period.
+Updated from original every 6 hours runs due to high data losses during unmonitored periods.
+
+The fetch job uses Ubuntu 24.04 rather than the moving `ubuntu-latest` image
+and has a 60-minute timeout so a stalled job cannot block polling for hours.
+Fetch and cleanup share the `aemet-feed` concurrency group because both
+restore and overwrite the same R2 snapshot; running them together could lose
+updates. Running jobs are not cancelled, but GitHub keeps only one pending
+run in the group and can replace it with a newer one.
 
 The fetch and cleanup workflows use these repository secrets:
 
@@ -228,9 +240,11 @@ early if those credentials are missing.
 
 AEMET's conventional observation endpoint exposes only the latest roughly 12
 hours. The historical endpoint provides daily aggregates, not the hourly
-observations needed for this heatmap. Polling every 6 hours gives overlapping
-coverage: a delayed or missed run can usually be recovered by the next poll,
-but two consecutive missed runs can create a permanent gap.
+observations needed for this heatmap. Requesting hourly polls gives overlapping
+coverage and more chances to recover from delayed or missed runs. A gap of
+roughly 12 hours between successful polls can still create permanent missing
+observations; changing the schedule cannot recover data already outside the
+API window.
 
 The manual monthly cleanup deletes that month's rows from the active SQLite file
 after its heatmap has been checked, while retaining the reviewed PNG in Git and

@@ -18,7 +18,7 @@ on:
         type: boolean
 
 concurrency:
-  group: aemet-cleanup
+  group: aemet-feed
   cancel-in-progress: false
 
 permissions:

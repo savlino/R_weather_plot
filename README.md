@@ -44,7 +44,7 @@ carrying a short-lived `datos` URL; the payload behind it is ISO-8859-15.
 
 <!-- feed-stats:start -->
 _Generated from the active SQLite snapshot in Cloudflare R2._
-- **CASTRO URDIALES-EDAR** (`1083L`): 214 observations, 2026-12-01 to 2026-12-15 UTC, 64.7% hourly coverage
+- **CASTRO URDIALES-EDAR** (`1083L`): 219 observations, 2026-12-01 to 2026-12-15 UTC, 65.2% hourly coverage
 - Completed heatmaps retained: **4**
 <!-- feed-stats:end -->
 
